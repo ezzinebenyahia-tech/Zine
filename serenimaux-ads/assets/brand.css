@@ -1,0 +1,46 @@
+/* Sérénimaux — design tokens partagés entre toutes les créas ads */
+:root {
+  --ink: #2b1c52;
+  --ink-2: #1c1238;
+  --ink-text: #241a3d;
+  --amber: #dd8a45;
+  --amber-dark: #b96a2c;
+  --sage: #aebb98;
+  --sage-light: #dbe4cd;
+  --cream: #f4ecda;
+  --mist: #cfc4e8;
+  --white: #ffffff;
+
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Georgia, serif;
+  --font-body: "Avenir Next", "Century Gothic", "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--ink-text);
+}
+
+.eyebrow {
+  font-family: var(--font-body);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.btn-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-family: var(--font-body);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  background: var(--amber);
+  color: var(--white);
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+}

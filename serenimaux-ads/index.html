@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sérénimaux — Créas ads</title>
+<link rel="stylesheet" href="assets/brand.css" />
+<style>
+  body {
+    background: var(--ink-2);
+    min-height: 100vh;
+    padding: 64px 24px 80px;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+  header { text-align: center; margin-bottom: 48px; }
+  header .eyebrow { color: var(--amber); margin-bottom: 12px; }
+  header h1 {
+    font-family: var(--font-display); color: var(--cream);
+    font-size: clamp(1.8rem, 3.4vw, 2.6rem); margin: 0 0 10px; text-wrap: balance;
+  }
+  header p { color: var(--mist); max-width: 56ch; margin: 0 auto; opacity: 0.85; }
+
+  .grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: var(--cream); border-radius: 16px; padding: 22px;
+    display: flex; flex-direction: column; gap: 10px;
+    text-decoration: none; color: var(--ink-text);
+    box-shadow: 0 18px 40px -20px rgba(0,0,0,0.5);
+    transition: transform 0.18s ease;
+  }
+  .card:hover { transform: translateY(-3px); }
+  .card .tag {
+    font-size: 0.66rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--amber-dark);
+  }
+  .card h2 { font-family: var(--font-display); font-size: 1.25rem; margin: 0; color: var(--ink); }
+  .card p { font-size: 0.86rem; opacity: 0.75; margin: 0; line-height: 1.45; }
+  .card .go { margin-top: auto; font-size: 0.8rem; font-weight: 700; color: var(--amber-dark); }
+
+  footer { text-align: center; margin-top: 56px; color: var(--mist); font-size: 0.78rem; opacity: 0.6; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <p class="eyebrow">Sérénimaux · Kit Diffuseur Phéromone Calmante</p>
+      <h1>Bibliothèque de créas publicitaires</h1>
+      <p>Quatre formats prêts à l'emploi pour lancer les campagnes Meta, TikTok et Display — la photo produit fournie est déjà intégrée partout.</p>
+    </header>
+
+    <div class="grid">
+      <a class="card" href="social-mockups.html">
+        <span class="tag">Réseaux sociaux</span>
+        <h2>Mockups Instagram / Facebook / TikTok</h2>
+        <p>Trois créas natives statiques, chacune avec son propre angle (question, preuve sociale, vertical scroll-stopper).</p>
+        <span class="go">Ouvrir →</span>
+      </a>
+
+      <a class="card" href="banners.html">
+        <span class="tag">Display</span>
+        <h2>Bannières HTML5 (formats IAB)</h2>
+        <p>300×250, 728×90, 160×600 et 320×50, animées en CSS pur, aux dimensions réelles.</p>
+        <span class="go">Ouvrir →</span>
+      </a>
+
+      <a class="card" href="animation-plugin.html">
+        <span class="tag">Mini-animation</span>
+        <h2>Le diffuseur qui se branche</h2>
+        <p>Boucle 9s : la prise, le clic, la brume apaisante — et le chat qui passe du stress au calme.</p>
+        <span class="go">Ouvrir →</span>
+      </a>
+
+      <a class="card" href="animation-unboxing.html">
+        <span class="tag">Mini-animation</span>
+        <h2>Déballage du kit</h2>
+        <p>Boucle 8,5s : la boîte s'ouvre, le diffuseur et les recharges apparaissent.</p>
+        <span class="go">Ouvrir →</span>
+      </a>
+    </div>
+
+    <footer>Fichiers statiques — ouvrir directement dans un navigateur, aucune dépendance externe.</footer>
+  </div>
+</body>
+</html>

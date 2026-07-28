@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sérénimaux — Animation : déballage du kit</title>
+<link rel="stylesheet" href="assets/brand.css" />
+<style>
+  :root { --cycle: 8.5s; }
+  body {
+    min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 22px; padding: 48px 20px;
+    background: radial-gradient(120% 100% at 50% 100%, #eadfc4 0%, #dccfa9 55%, #cabb90 100%);
+  }
+  .kicker { color: var(--ink); }
+
+  .stage {
+    width: min(420px, 90vw);
+    aspect-ratio: 4 / 5;
+    position: relative;
+    perspective: 700px;
+    border-radius: 28px;
+    overflow: hidden;
+    background: linear-gradient(180deg, #f6efdb 0%, #ecdfc0 70%, #ddceab 100%);
+    box-shadow: 0 40px 80px -30px rgba(60,42,20,0.35), inset 0 0 0 1px rgba(255,255,255,0.4);
+  }
+
+  .pedestal {
+    position: absolute; left: 50%; bottom: 12%; transform: translateX(-50%);
+    width: 220px; height: 18px; border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(60,42,20,0.28), rgba(60,42,20,0));
+  }
+
+  .sparkle {
+    position: absolute; color: var(--amber); font-size: 1.1rem; opacity: 0;
+    animation: sparkle var(--cycle) ease-in-out infinite;
+  }
+  .s1 { top: 18%; left: 22%; animation-delay: 0s; }
+  .s2 { top: 14%; left: 68%; animation-delay: 0.3s; }
+  .s3 { top: 30%; left: 78%; animation-delay: 0.55s; font-size: 0.8rem; }
+  .s4 { top: 34%; left: 15%; animation-delay: 0.15s; font-size: 0.8rem; }
+
+  /* product rising from inside the box (must precede box in DOM = lower stacking) */
+  .product-group {
+    position: absolute; left: 50%; bottom: 20%;
+    width: 150px; height: 150px;
+    transform: translate(-50%, 90px) scale(0.85);
+    animation: riseProduct var(--cycle) cubic-bezier(.22,1.4,.36,1) infinite;
+  }
+  .bottle {
+    position: absolute; bottom: 0; width: 26px; height: 62px; border-radius: 6px 6px 3px 3px;
+    background: linear-gradient(180deg, #fff, #efe9f6);
+    box-shadow: 0 6px 14px -6px rgba(0,0,0,0.35);
+  }
+  .bottle::before { content:""; position:absolute; left:50%; top:-10px; width:12px; height:14px; background:#d8d0e6; transform:translateX(-50%); border-radius:2px; }
+  .bottle.b-left { left: 6px; transform: rotate(-6deg); }
+  .bottle.b-right { left: 92px; transform: rotate(5deg); }
+  .diffuser {
+    position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
+    width: 92px; height: 92px; border-radius: 50%;
+    background: radial-gradient(circle at 32% 28%, #ffffff, #eee6f2 55%, #d9cfe6 100%);
+    box-shadow: 0 12px 24px -10px rgba(0,0,0,0.4);
+  }
+  .diffuser::before {
+    content:""; position:absolute; right:-5px; top:50%; transform: translateY(-50%);
+    width: 22px; height: 28px; border-radius: 5px;
+    background: linear-gradient(160deg, var(--amber), var(--amber-dark));
+  }
+  .diffuser::after { content:""; position:absolute; inset:22%; border-radius:50%; background: rgba(255,255,255,0.55); }
+
+  /* box */
+  .box {
+    position: absolute; left: 50%; bottom: 20%; transform: translateX(-50%);
+    width: 230px; height: 152px;
+    transform-style: preserve-3d;
+  }
+  .box-front {
+    position: absolute; inset: 0; border-radius: 10px;
+    background: linear-gradient(155deg, var(--ink) 0%, var(--ink-2) 100%);
+    box-shadow: 0 20px 34px -14px rgba(28,18,56,0.55);
+  }
+  .box-label {
+    position: absolute; left: 14px; right: 14px; top: 40%; transform: translateY(-50%);
+    background: var(--cream); border-radius: 8px; padding: 10px 12px;
+    text-align: left;
+  }
+  .box-label .eb { font-size: 0.56rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--amber-dark); font-weight: 700; }
+  .box-label .hl { font-family: var(--font-display); font-size: 0.92rem; color: var(--ink); margin: 2px 0 0; line-height: 1.2; }
+  .box-tape {
+    position: absolute; left: 50%; top: 0; bottom: 0; width: 16px; transform: translateX(-50%);
+    background: rgba(221,138,69,0.35);
+  }
+
+  .flap {
+    position: absolute; top: 0; width: 50%; height: 46px;
+    background: linear-gradient(160deg, #241a44, #1c1436);
+    transform-origin: top center;
+    border-radius: 6px 6px 0 0;
+  }
+  .flap-l { left: 0; transform-origin: right top; animation: flapL var(--cycle) ease-in-out infinite; }
+  .flap-r { left: 50%; transform-origin: left top; animation: flapR var(--cycle) ease-in-out infinite; }
+
+  .caption {
+    position: absolute; left: 0; right: 0; bottom: 6%; text-align: center;
+    font-family: var(--font-display); color: var(--ink); font-size: 1.05rem;
+    opacity: 0; text-wrap: balance; padding: 0 24px;
+    animation: captionFade var(--cycle) ease-in-out infinite;
+  }
+
+  @keyframes flapL {
+    0%, 18%  { transform: rotateX(0deg); }
+    38%,100% { transform: rotateX(122deg); }
+  }
+  @keyframes flapR {
+    0%, 18%  { transform: rotateX(0deg); }
+    38%,100% { transform: rotateX(122deg); }
+  }
+  @keyframes riseProduct {
+    0%, 30%  { transform: translate(-50%, 90px) scale(0.85); opacity: 1; }
+    55%      { transform: translate(-50%, -152px) scale(1.06); }
+    62%      { transform: translate(-50%, -132px) scale(0.99); }
+    68%, 92% { transform: translate(-50%, -140px) scale(1); }
+    100%     { transform: translate(-50%, 90px) scale(0.85); }
+  }
+  @keyframes sparkle {
+    0%, 48%  { opacity: 0; transform: scale(0.6) rotate(0deg); }
+    58%      { opacity: 1; transform: scale(1.15) rotate(20deg); }
+    70%, 100%{ opacity: 0; transform: scale(0.6) rotate(0deg); }
+  }
+  @keyframes captionFade {
+    0%, 58%  { opacity: 0; transform: translateY(6px); }
+    68%, 94% { opacity: 1; transform: translateY(0); }
+    100%     { opacity: 0; transform: translateY(-4px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flap-l, .flap-r, .product-group, .sparkle, .caption { animation: none !important; }
+    .flap-l, .flap-r { transform: rotateX(122deg); }
+    .product-group { transform: translate(-50%, -140px) scale(1); }
+    .sparkle { opacity: 0; }
+    .caption { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+  <p class="eyebrow kicker">Sérénimaux · Kit Diffuseur</p>
+
+  <div class="stage">
+    <div class="pedestal"></div>
+
+    <span class="sparkle s1">✦</span>
+    <span class="sparkle s2">✦</span>
+    <span class="sparkle s3">✧</span>
+    <span class="sparkle s4">✧</span>
+
+    <div class="product-group">
+      <div class="bottle b-left"></div>
+      <div class="bottle b-right"></div>
+      <div class="diffuser"></div>
+    </div>
+
+    <div class="box">
+      <div class="box-front">
+        <div class="box-tape"></div>
+        <div class="box-label">
+          <p class="eb">Phéromone calmante</p>
+          <p class="hl">Kit Diffuseur pour Chat</p>
+        </div>
+      </div>
+      <div class="flap flap-l"></div>
+      <div class="flap flap-r"></div>
+    </div>
+
+    <p class="caption">Livré chez vous en 48h. Installé en 10 secondes.</p>
+  </div>
+
+  <p style="color:var(--ink); font-size:0.78rem; opacity:0.65; max-width:380px; text-align:center;">
+    Boucle 8,5 s — utilisable en ouverture de vidéo produit, story ou carrousel « déballage ».
+  </p>
+
+</body>
+</html>

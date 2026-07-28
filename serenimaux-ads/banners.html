@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sérénimaux — Bannières HTML5 (display)</title>
+<link rel="stylesheet" href="assets/brand.css" />
+<style>
+  body {
+    background: #eef1e9;
+    min-height: 100vh;
+    padding: 56px 24px 96px;
+  }
+  .page-head { max-width: 900px; margin: 0 auto 48px; text-align:center; }
+  .page-head .eyebrow { color: var(--amber-dark); margin-bottom: 10px; }
+  .page-head h1 {
+    font-family: var(--font-display); font-size: clamp(1.6rem, 3vw, 2.2rem);
+    color: var(--ink); margin: 0 0 8px; text-wrap: balance;
+  }
+  .page-head p { color: var(--ink-text); opacity: 0.75; max-width: 60ch; margin: 0 auto; }
+
+  .specs { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 56px; }
+  .spec-row { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .spec-label {
+    font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700;
+    color: var(--ink); opacity: 0.6;
+  }
+  .frame-wrap { overflow-x: auto; max-width: 100%; padding: 6px; }
+  .banner {
+    position: relative; overflow: hidden; font-family: var(--font-body);
+    box-shadow: 0 18px 40px -18px rgba(28,18,56,0.35);
+    flex-shrink: 0;
+  }
+  .banner img.crop { position:absolute; object-fit: cover; }
+
+  @keyframes riseIn { from { opacity:0; transform: translateY(8px);} to {opacity:1; transform:translateY(0);} }
+  @keyframes pulseCTA { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+  @keyframes swapMsg {
+    0%, 40%  { opacity: 1; transform: translateY(0); }
+    48%, 92% { opacity: 0; transform: translateY(-6px); }
+    100%     { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes swapMsg2 {
+    0%, 40%  { opacity: 0; transform: translateY(6px); }
+    48%, 92% { opacity: 0; }
+    93%,100% { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes badgePulse { 0%,100%{ box-shadow: 0 0 0 0 rgba(221,138,69,0.55);} 50%{ box-shadow: 0 0 0 6px rgba(221,138,69,0);} }
+  @keyframes driftMist {
+    0%   { transform: translate(-50%,-50%) scale(0.9); opacity: 0.35; }
+    50%  { transform: translate(-50%,-52%) scale(1.05); opacity: 0.55; }
+    100% { transform: translate(-50%,-50%) scale(0.9); opacity: 0.35; }
+  }
+
+  /* ---------- 300x250 ---------- */
+  .b-300x250 {
+    width: 300px; height: 250px;
+    background: linear-gradient(160deg, var(--ink) 0%, var(--ink-2) 60%);
+    color: var(--cream);
+  }
+  .b-300x250 .photo { top:0; right:0; width: 128px; height: 100%; opacity: 0.92; }
+  .b-300x250 .photo::after {
+    content:""; position:absolute; inset:0;
+    background: linear-gradient(90deg, var(--ink) 0%, rgba(43,28,82,0) 55%);
+  }
+  .b-300x250 .body { position:relative; z-index:2; padding: 18px 16px; height:100%; box-sizing:border-box; display:flex; flex-direction:column; }
+  .b-300x250 .eyebrow { color: var(--amber); animation: riseIn 0.6s ease both; }
+  .b-300x250 .headline-stack { position: relative; height: 3.6em; margin: 8px 0 10px; width: 170px; }
+  .b-300x250 .msg { position:absolute; inset:0; font-family: var(--font-display); font-size: 1.18rem; line-height:1.28; text-wrap: balance; }
+  .b-300x250 .msg.m1 { animation: swapMsg 6s ease-in-out infinite; }
+  .b-300x250 .msg.m2 { animation: swapMsg2 6s ease-in-out infinite; }
+  .b-300x250 .badge {
+    align-self: flex-start; font-size:0.66rem; font-weight:700; letter-spacing:0.04em;
+    background: var(--amber-dark); color:#fff; padding: 3px 9px; border-radius: 999px;
+    margin-bottom: auto; animation: badgePulse 2.4s ease-in-out infinite;
+  }
+  .b-300x250 .btn-cta { padding: 10px 18px; font-size: 0.82rem; align-self:flex-start; animation: pulseCTA 2.6s ease-in-out infinite; }
+
+  /* ---------- 728x90 ---------- */
+  .b-728x90 {
+    width: 728px; height: 90px;
+    background: var(--cream);
+    display: flex; align-items: center; gap: 16px; padding: 0 20px;
+  }
+  .b-728x90 .thumb { width: 58px; height: 58px; border-radius: 50%; overflow:hidden; flex-shrink:0; border: 2px solid var(--amber); position:relative; }
+  .b-728x90 .thumb img { width:100%; height:100%; object-fit:cover; }
+  .b-728x90 .mid { flex: 1; }
+  .b-728x90 .eyebrow { color: var(--amber-dark); }
+  .b-728x90 .headline { font-family: var(--font-display); font-size:1.15rem; color: var(--ink); margin-top:2px; }
+  .b-728x90 .badge {
+    font-size:0.64rem; font-weight:700; background: var(--sage); color: var(--ink);
+    padding: 2px 8px; border-radius:999px; margin-left:8px; vertical-align:2px;
+  }
+  .b-728x90 .btn-cta { padding: 11px 22px; font-size:0.86rem; flex-shrink:0; animation: pulseCTA 2.6s ease-in-out infinite; }
+
+  /* ---------- 160x600 ---------- */
+  .b-160x600 {
+    width:160px; height:600px;
+    background: linear-gradient(180deg, var(--ink) 0%, var(--ink-2) 100%);
+    color: var(--cream); display:flex; flex-direction:column; align-items:center;
+    padding: 20px 14px; box-sizing:border-box; text-align:center; gap:14px;
+  }
+  .b-160x600 .logo { font-family: var(--font-display); font-size:1.05rem; letter-spacing:0.02em; }
+  .b-160x600 .logo b { color: var(--amber); }
+  .b-160x600 .mist-wrap { position: relative; width: 120px; height: 150px; }
+  .b-160x600 .mist { position:absolute; top:50%; left:50%; width:150px; height:150px; border-radius:50%;
+    background: radial-gradient(circle, var(--mist) 0%, rgba(207,196,232,0) 70%);
+    animation: driftMist 4.5s ease-in-out infinite;
+  }
+  .b-160x600 .thumb { position:relative; width:120px; height:150px; border-radius:14px; overflow:hidden; }
+  .b-160x600 .thumb img { width:100%; height:100%; object-fit:cover; object-position: 60% 40%; }
+  .b-160x600 .headline { font-family: var(--font-display); font-size:1.05rem; line-height:1.3; text-wrap:balance; }
+  .b-160x600 .sub { font-size:0.7rem; opacity:0.75; }
+  .b-160x600 .btn-cta { width:100%; justify-content:center; padding:11px; font-size:0.8rem; margin-top:auto; animation: pulseCTA 2.6s ease-in-out infinite; }
+
+  /* ---------- 320x50 ---------- */
+  .b-320x50 {
+    width:320px; height:50px; background: var(--ink);
+    display:flex; align-items:center; gap:10px; padding: 0 10px; color: var(--cream);
+  }
+  .b-320x50 .thumb { width:36px; height:36px; border-radius:50%; overflow:hidden; flex-shrink:0; }
+  .b-320x50 .thumb img { width:100%; height:100%; object-fit:cover; }
+  .b-320x50 .headline { font-size:0.72rem; font-weight:700; line-height:1.2; flex:1; }
+  .b-320x50 .btn-cta { padding: 6px 12px; font-size:0.66rem; flex-shrink:0; }
+
+</style>
+</head>
+<body>
+
+  <div class="page-head">
+    <p class="eyebrow">Sérénimaux · Kit Diffuseur</p>
+    <h1>Bannières HTML5, formats IAB standards</h1>
+    <p>Prêtes pour Google Display Network / retargeting — dimensions réelles, animées en CSS pur (léger, pas de dépendance externe).</p>
+  </div>
+
+  <div class="specs">
+
+    <div class="spec-row">
+      <p class="spec-label">300 × 250 — Medium Rectangle</p>
+      <div class="frame-wrap">
+        <div class="banner b-300x250">
+          <img class="crop photo" src="assets/kit-diffuseur.jpg" alt="" />
+          <div class="body">
+            <span class="badge">-20% aujourd'hui</span>
+            <p class="eyebrow">Sérénimaux</p>
+            <div class="headline-stack">
+              <p class="msg m1">Votre chat stressé mérite mieux qu'un cri.</p>
+              <p class="msg m2">Calme visible dès la 1ère semaine.</p>
+            </div>
+            <button class="btn-cta">Découvrir →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="spec-row">
+      <p class="spec-label">728 × 90 — Leaderboard</p>
+      <div class="frame-wrap">
+        <div class="banner b-728x90">
+          <div class="thumb"><img src="assets/kit-diffuseur.jpg" alt="" /></div>
+          <div class="mid">
+            <p class="eyebrow">Sérénimaux <span class="badge">Recommandé vétérinaires</span></p>
+            <p class="headline">Le diffuseur qui apaise votre chat, sans médicament</p>
+          </div>
+          <button class="btn-cta">En savoir plus</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="spec-row">
+      <p class="spec-label">160 × 600 — Skyscraper</p>
+      <div class="frame-wrap">
+        <div class="banner b-160x600">
+          <p class="logo">Séréni<b>maux</b></p>
+          <div class="mist-wrap">
+            <div class="mist"></div>
+            <div class="thumb"><img src="assets/kit-diffuseur.jpg" alt="" /></div>
+          </div>
+          <p class="headline">30 jours de calme, par recharge</p>
+          <p class="sub">Kit diffuseur + 2 recharges</p>
+          <button class="btn-cta">Acheter</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="spec-row">
+      <p class="spec-label">320 × 50 — Mobile Banner</p>
+      <div class="frame-wrap">
+        <div class="banner b-320x50">
+          <div class="thumb"><img src="assets/kit-diffuseur.jpg" alt="" /></div>
+          <p class="headline">Calmez votre chat en 48h</p>
+          <button class="btn-cta">Voir</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</body>
+</html>
