@@ -3,234 +3,125 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Coach Perso — Ton programme sur-mesure</title>
+  <title>VoxTrad — Traduction de vidéo EN → FR</title>
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <span class="logo">Coach<span class="logo-accent">Perso</span></span>
-      <span class="tagline">Ton programme, taillé pour toi</span>
+      <span class="logo">Vox<span class="logo-accent">Trad</span></span>
+      <span class="tagline">Ta vidéo en anglais, doublée en français</span>
     </div>
   </header>
 
   <main class="container">
-    <!-- Assistant -->
-    <section id="wizard" class="card">
+    <!-- Configuration -->
+    <section id="config" class="card">
+      <h2>1. Configuration</h2>
+      <p class="hint">
+        VoxTrad fonctionne entièrement dans ton navigateur et utilise l'API OpenAI
+        (Whisper pour la transcription, GPT pour la traduction, TTS pour la voix française).
+        Il te faut ta propre clé API OpenAI — l'utilisation est facturée par OpenAI (quelques centimes par vidéo).
+      </p>
+
+      <div class="field-row">
+        <label class="grow">
+          Clé API OpenAI
+          <input type="password" id="api-key" placeholder="sk-..." autocomplete="off" />
+        </label>
+        <label class="checkbox-inline">
+          <input type="checkbox" id="remember-key" />
+          Se souvenir de ma clé sur cet appareil
+        </label>
+      </div>
+      <p class="hint small">
+        Ta clé n'est envoyée nulle part à part directement à <code>api.openai.com</code>.
+        Si tu coches « se souvenir », elle est stockée uniquement dans le stockage local de ton navigateur.
+      </p>
+
+      <div class="field-row">
+        <label>
+          Voix française
+          <select id="voice-select">
+            <option value="alloy">Alloy</option>
+            <option value="nova" selected>Nova</option>
+            <option value="shimmer">Shimmer</option>
+            <option value="echo">Echo</option>
+            <option value="fable">Fable</option>
+            <option value="onyx">Onyx</option>
+          </select>
+        </label>
+        <label>
+          Qualité de la voix
+          <select id="quality-select">
+            <option value="tts-1">Standard (plus rapide)</option>
+            <option value="tts-1-hd">Haute définition</option>
+          </select>
+        </label>
+        <label>
+          Synchronisation du rythme
+          <select id="sync-select">
+            <option value="adaptive" selected>Adaptative (recommandé)</option>
+            <option value="none">Aucune (voix à vitesse naturelle)</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <!-- Upload -->
+    <section id="upload" class="card">
+      <h2>2. Choisis ta vidéo</h2>
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="video-input" accept="video/*" hidden />
+        <p id="dropzone-text">Clique ici ou dépose un fichier vidéo (MP4, MOV, WebM...)</p>
+      </div>
+      <video id="preview-video" controls hidden></video>
+      <p id="file-info" class="hint small"></p>
+    </section>
+
+    <div class="actions">
+      <button type="button" id="btn-translate" class="btn btn-primary" disabled>
+        Traduire cette vidéo en français
+      </button>
+    </div>
+
+    <!-- Progress -->
+    <section id="progress-section" class="card" hidden>
+      <h2>Traduction en cours</h2>
+      <ol class="step-list">
+        <li data-step="extract"><span class="step-icon"></span> Extraction de l'audio</li>
+        <li data-step="transcribe"><span class="step-icon"></span> Transcription (anglais)</li>
+        <li data-step="translate"><span class="step-icon"></span> Traduction en français</li>
+        <li data-step="tts"><span class="step-icon"></span> Synthèse de la voix française</li>
+        <li data-step="mux"><span class="step-icon"></span> Assemblage de la vidéo finale</li>
+      </ol>
       <div class="progress">
         <div id="progress-bar" class="progress-bar"></div>
       </div>
-      <p id="step-indicator" class="step-indicator"></p>
-
-      <form id="wizard-form">
-        <div class="step" data-step="1">
-          <h2>Parle-moi de toi</h2>
-          <div class="field-row">
-            <label>
-              Sexe
-              <select name="sexe" required>
-                <option value="">Choisir…</option>
-                <option value="homme">Homme</option>
-                <option value="femme">Femme</option>
-              </select>
-            </label>
-            <label>
-              Âge
-              <input type="number" name="age" min="14" max="90" placeholder="ex : 24" required />
-            </label>
-          </div>
-          <div class="field-row">
-            <label>
-              Poids (kg)
-              <input type="number" name="poidsKg" min="30" max="300" step="0.1" placeholder="ex : 72" required />
-            </label>
-            <label>
-              Taille (cm)
-              <input type="number" name="tailleCm" min="120" max="230" placeholder="ex : 178" required />
-            </label>
-          </div>
-        </div>
-
-        <div class="step" data-step="2">
-          <h2>Ton niveau d'activité au quotidien</h2>
-          <p class="hint">En dehors de tes séances de muscu, quel est ton niveau d'activité générale (travail, marche, sport annexe...) ?</p>
-          <div class="choice-grid" data-name="niveauActivite">
-            <label class="choice-card">
-              <input type="radio" name="niveauActivite" value="sedentaire" required />
-              <span class="choice-title">Sédentaire</span>
-              <span class="choice-desc">Peu ou pas d'exercice, travail assis</span>
-            </label>
-            <label class="choice-card">
-              <input type="radio" name="niveauActivite" value="leger" />
-              <span class="choice-title">Légèrement actif</span>
-              <span class="choice-desc">Sport léger 1 à 3x / semaine</span>
-            </label>
-            <label class="choice-card">
-              <input type="radio" name="niveauActivite" value="modere" />
-              <span class="choice-title">Modérément actif</span>
-              <span class="choice-desc">Sport modéré 3 à 5x / semaine</span>
-            </label>
-            <label class="choice-card">
-              <input type="radio" name="niveauActivite" value="actif" />
-              <span class="choice-title">Très actif</span>
-              <span class="choice-desc">Sport intense 6 à 7x / semaine</span>
-            </label>
-            <label class="choice-card">
-              <input type="radio" name="niveauActivite" value="tres_actif" />
-              <span class="choice-title">Extrêmement actif</span>
-              <span class="choice-desc">Sport quotidien intense + métier physique</span>
-            </label>
-          </div>
-        </div>
-
-        <div class="step" data-step="3">
-          <h2>Quel est ton objectif ?</h2>
-          <div class="choice-grid" data-name="objectif">
-            <label class="choice-card">
-              <input type="radio" name="objectif" value="prise_de_masse" required />
-              <span class="choice-title">Prise de masse</span>
-              <span class="choice-desc">Construire du muscle, surplus calorique</span>
-            </label>
-            <label class="choice-card">
-              <input type="radio" name="objectif" value="seche" />
-              <span class="choice-title">Sèche</span>
-              <span class="choice-desc">Perdre du gras, déficit calorique</span>
-            </label>
-            <label class="choice-card">
-              <input type="radio" name="objectif" value="maintien" />
-              <span class="choice-title">Maintien</span>
-              <span class="choice-desc">Rester stable, garder sa forme</span>
-            </label>
-            <label class="choice-card">
-              <input type="radio" name="objectif" value="recomposition" />
-              <span class="choice-title">Recomposition</span>
-              <span class="choice-desc">Perdre du gras et prendre du muscle en même temps</span>
-            </label>
-          </div>
-        </div>
-
-        <div class="step" data-step="4">
-          <h2>Ton niveau en musculation</h2>
-          <div class="choice-grid" data-name="niveau">
-            <label class="choice-card">
-              <input type="radio" name="niveau" value="debutant" required />
-              <span class="choice-title">Débutant</span>
-              <span class="choice-desc">Moins de 6 mois de pratique régulière</span>
-            </label>
-            <label class="choice-card">
-              <input type="radio" name="niveau" value="intermediaire" />
-              <span class="choice-title">Intermédiaire</span>
-              <span class="choice-desc">6 mois à 2 ans de pratique régulière</span>
-            </label>
-            <label class="choice-card">
-              <input type="radio" name="niveau" value="avance" />
-              <span class="choice-title">Avancé</span>
-              <span class="choice-desc">Plus de 2 ans de pratique sérieuse</span>
-            </label>
-          </div>
-        </div>
-
-        <div class="step" data-step="5">
-          <h2>Disponibilité et matériel</h2>
-          <label class="block-label">
-            Combien de jours par semaine peux-tu t'entraîner ?
-            <input type="range" name="joursParSemaine" min="2" max="6" step="1" value="4" />
-            <output id="jours-output">4 jours / semaine</output>
-          </label>
-
-          <p class="hint">De quel équipement disposes-tu ?</p>
-          <div class="choice-grid" data-name="equipement">
-            <label class="choice-card">
-              <input type="radio" name="equipement" value="salle" required />
-              <span class="choice-title">Salle de sport</span>
-              <span class="choice-desc">Barres, machines, poulies, haltères</span>
-            </label>
-            <label class="choice-card">
-              <input type="radio" name="equipement" value="maison" />
-              <span class="choice-title">Maison équipée</span>
-              <span class="choice-desc">Haltères / élastiques à disposition</span>
-            </label>
-            <label class="choice-card">
-              <input type="radio" name="equipement" value="poids_du_corps" />
-              <span class="choice-title">Poids du corps</span>
-              <span class="choice-desc">Aucun matériel</span>
-            </label>
-          </div>
-        </div>
-
-        <div class="step" data-step="6">
-          <h2>Des groupes musculaires à prioriser ?</h2>
-          <p class="hint">Optionnel — jusqu'à 3 groupes qui recevront plus de volume et de fréquence dans ton programme.</p>
-          <div class="choice-grid" data-name="groupesPrioritaires">
-            <label class="choice-card">
-              <input type="checkbox" name="groupesPrioritaires" value="pecs" />
-              <span class="choice-title">Pectoraux</span>
-            </label>
-            <label class="choice-card">
-              <input type="checkbox" name="groupesPrioritaires" value="dos" />
-              <span class="choice-title">Dos</span>
-            </label>
-            <label class="choice-card">
-              <input type="checkbox" name="groupesPrioritaires" value="epaules" />
-              <span class="choice-title">Épaules</span>
-            </label>
-            <label class="choice-card">
-              <input type="checkbox" name="groupesPrioritaires" value="bras" />
-              <span class="choice-title">Bras</span>
-            </label>
-            <label class="choice-card">
-              <input type="checkbox" name="groupesPrioritaires" value="jambes" />
-              <span class="choice-title">Jambes</span>
-            </label>
-            <label class="choice-card">
-              <input type="checkbox" name="groupesPrioritaires" value="abdos" />
-              <span class="choice-title">Abdominaux</span>
-            </label>
-          </div>
-          <p id="priorite-erreur" class="erreur" hidden>Choisis au maximum 3 groupes prioritaires.</p>
-        </div>
-
-        <div class="wizard-nav">
-          <button type="button" id="btn-precedent" class="btn btn-secondary">Précédent</button>
-          <button type="button" id="btn-suivant" class="btn btn-primary">Suivant</button>
-          <button type="button" id="btn-generer" class="btn btn-primary" hidden>Générer mon programme</button>
-        </div>
-      </form>
+      <pre id="log-console" class="log-console"></pre>
     </section>
 
     <!-- Résultats -->
     <section id="resultats" class="card" hidden>
-      <div class="resultats-header">
-        <h2>Ton programme sur-mesure</h2>
-        <button type="button" id="btn-recommencer" class="btn btn-secondary">Recommencer</button>
+      <h2>Ta vidéo traduite</h2>
+      <video id="result-video" controls></video>
+      <div class="actions">
+        <a id="btn-download" class="btn btn-primary" download>Télécharger la vidéo (FR)</a>
       </div>
 
-      <div class="resultats-grid">
-        <div class="bloc-nutrition">
-          <h3>Objectif nutritionnel</h3>
-          <div class="stat-grid">
-            <div class="stat"><span class="stat-val" id="stat-calories">-</span><span class="stat-label">kcal / jour</span></div>
-            <div class="stat"><span class="stat-val" id="stat-proteines">-</span><span class="stat-label">g protéines</span></div>
-            <div class="stat"><span class="stat-val" id="stat-glucides">-</span><span class="stat-label">g glucides</span></div>
-            <div class="stat"><span class="stat-val" id="stat-lipides">-</span><span class="stat-label">g lipides</span></div>
-          </div>
-          <p class="detail" id="detail-metabolisme"></p>
-          <p class="detail" id="detail-hydratation"></p>
-        </div>
-
-        <div class="bloc-conseils">
-          <h3>Conseils clés</h3>
-          <ul id="liste-conseils"></ul>
-        </div>
-      </div>
-
-      <h3 class="titre-programme">Programme d'entraînement hebdomadaire</h3>
-      <div id="programme-semaine" class="programme-semaine"></div>
+      <details class="transcript-details">
+        <summary>Voir la transcription (anglais / français)</summary>
+        <div id="transcript-view" class="transcript-view"></div>
+      </details>
     </section>
   </main>
 
   <footer class="footer">
-    <p>Coach Perso — généré selon tes données personnelles. Consulte un professionnel de santé avant de démarrer un nouveau programme sportif ou nutritionnel.</p>
+    <p>
+      VoxTrad — traitement 100% local dans ton navigateur + appels directs à l'API OpenAI.
+      Aucune vidéo ni clé n'est envoyée à un autre serveur. Pense à vérifier les droits d'utilisation
+      de toute vidéo que tu traduis.
+    </p>
   </footer>
 
   <script type="module" src="js/app.js"></script>
