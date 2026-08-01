@@ -1,0 +1,1025 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>VoxTrad — Traduction de vidéo EN → FR</title>
+<style>
+:root {
+  --bg: #0f1117;
+  --bg-card: #171a23;
+  --bg-elevated: #1f2330;
+  --border: #2a2f3d;
+  --text: #eef0f5;
+  --text-muted: #9aa1b2;
+  --accent: #7c5cff;
+  --accent-light: #a78bfa;
+  --accent-contrast: #ffffff;
+  --success: #34d399;
+  --error: #f87171;
+  --pending: #4b5262;
+  --radius: 14px;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f4f5fb;
+    --bg-card: #ffffff;
+    --bg-elevated: #f0f1f8;
+    --border: #e1e3ee;
+    --text: #1c1f2a;
+    --text-muted: #5c6270;
+    --shadow: 0 10px 30px rgba(30, 30, 60, 0.08);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.topbar {
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-card);
+}
+
+.topbar-inner {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 18px 24px;
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.logo {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.logo-accent {
+  color: var(--accent-light);
+}
+
+.tagline {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow);
+}
+
+.card h2 {
+  margin-top: 0;
+  font-size: 1.15rem;
+}
+
+.hint {
+  color: var(--text-muted);
+  font-size: 0.92rem;
+}
+
+.hint.small {
+  font-size: 0.82rem;
+}
+
+code {
+  background: var(--bg-elevated);
+  padding: 1px 6px;
+  border-radius: 4px;
+  font-size: 0.85em;
+}
+
+.field-row {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.field-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+  flex: 1;
+  min-width: 160px;
+}
+
+.field-row label.grow {
+  flex: 2;
+  min-width: 240px;
+}
+
+.checkbox-inline {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 8px !important;
+  align-self: flex-end;
+  padding-bottom: 8px;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="number"],
+select {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.95rem;
+}
+
+input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+}
+
+.dropzone {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 32px;
+  text-align: center;
+  cursor: pointer;
+  color: var(--text-muted);
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.dropzone:hover,
+.dropzone.dragover {
+  border-color: var(--accent);
+  background: var(--bg-elevated);
+}
+
+#preview-video,
+#result-video {
+  width: 100%;
+  border-radius: 10px;
+  margin-top: 14px;
+  background: black;
+}
+
+#file-info {
+  margin-top: 8px;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+}
+
+.btn {
+  border: none;
+  border-radius: 999px;
+  padding: 12px 28px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+  text-align: center;
+  transition: transform 0.1s ease, opacity 0.15s ease;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent), var(--accent-light));
+  color: var(--accent-contrast);
+}
+
+.btn-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.step-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.step-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.step-icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid var(--pending);
+  flex-shrink: 0;
+}
+
+.step-list li.active {
+  color: var(--text);
+}
+
+.step-list li.active .step-icon {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(124, 92, 255, 0.25);
+}
+
+.step-list li.done {
+  color: var(--text);
+}
+
+.step-list li.done .step-icon {
+  border-color: var(--success);
+  background: var(--success);
+}
+
+.step-list li.error .step-icon {
+  border-color: var(--error);
+  background: var(--error);
+}
+
+.progress {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-light));
+  transition: width 0.25s ease;
+}
+
+.log-console {
+  background: #0b0d13;
+  color: #b7ffcf;
+  border-radius: 10px;
+  padding: 14px;
+  font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+  font-size: 0.78rem;
+  max-height: 220px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+@media (prefers-color-scheme: light) {
+  .log-console {
+    background: #10131c;
+  }
+}
+
+.transcript-details {
+  margin-top: 18px;
+}
+
+.transcript-details summary {
+  cursor: pointer;
+  color: var(--accent-light);
+  font-weight: 600;
+}
+
+.transcript-view {
+  margin-top: 12px;
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.transcript-row {
+  display: grid;
+  grid-template-columns: 70px 1fr 1fr;
+  gap: 10px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
+.transcript-row:last-child {
+  border-bottom: none;
+}
+
+.transcript-time {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.footer {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <span class="logo">Vox<span class="logo-accent">Trad</span></span>
+      <span class="tagline">Ta vidéo en anglais, doublée en français</span>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Configuration -->
+    <section id="config" class="card">
+      <h2>1. Configuration</h2>
+      <p class="hint">
+        VoxTrad fonctionne entièrement dans ton navigateur et utilise l'API OpenAI
+        (Whisper pour la transcription, GPT pour la traduction, TTS pour la voix française).
+        Il te faut ta propre clé API OpenAI — l'utilisation est facturée par OpenAI (quelques centimes par vidéo).
+      </p>
+
+      <div class="field-row">
+        <label class="grow">
+          Clé API OpenAI
+          <input type="password" id="api-key" placeholder="sk-..." autocomplete="off" />
+        </label>
+        <label class="checkbox-inline">
+          <input type="checkbox" id="remember-key" />
+          Se souvenir de ma clé sur cet appareil
+        </label>
+      </div>
+      <p class="hint small">
+        Ta clé n'est envoyée nulle part à part directement à <code>api.openai.com</code>.
+        Si tu coches « se souvenir », elle est stockée uniquement dans le stockage local de ton navigateur.
+      </p>
+
+      <div class="field-row">
+        <label>
+          Voix française
+          <select id="voice-select">
+            <option value="alloy">Alloy</option>
+            <option value="nova" selected>Nova</option>
+            <option value="shimmer">Shimmer</option>
+            <option value="echo">Echo</option>
+            <option value="fable">Fable</option>
+            <option value="onyx">Onyx</option>
+          </select>
+        </label>
+        <label>
+          Qualité de la voix
+          <select id="quality-select">
+            <option value="tts-1">Standard (plus rapide)</option>
+            <option value="tts-1-hd">Haute définition</option>
+          </select>
+        </label>
+        <label>
+          Synchronisation du rythme
+          <select id="sync-select">
+            <option value="adaptive" selected>Adaptative (recommandé)</option>
+            <option value="none">Aucune (voix à vitesse naturelle)</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <!-- Upload -->
+    <section id="upload" class="card">
+      <h2>2. Choisis ta vidéo</h2>
+      <div class="dropzone" id="dropzone">
+        <input type="file" id="video-input" accept="video/*" hidden />
+        <p id="dropzone-text">Clique ici ou dépose un fichier vidéo (MP4, MOV, WebM...)</p>
+      </div>
+      <video id="preview-video" controls hidden></video>
+      <p id="file-info" class="hint small"></p>
+    </section>
+
+    <div class="actions">
+      <button type="button" id="btn-translate" class="btn btn-primary" disabled>
+        Traduire cette vidéo en français
+      </button>
+    </div>
+
+    <!-- Progress -->
+    <section id="progress-section" class="card" hidden>
+      <h2>Traduction en cours</h2>
+      <ol class="step-list">
+        <li data-step="extract"><span class="step-icon"></span> Extraction de l'audio</li>
+        <li data-step="transcribe"><span class="step-icon"></span> Transcription (anglais)</li>
+        <li data-step="translate"><span class="step-icon"></span> Traduction en français</li>
+        <li data-step="tts"><span class="step-icon"></span> Synthèse de la voix française</li>
+        <li data-step="mux"><span class="step-icon"></span> Assemblage de la vidéo finale</li>
+      </ol>
+      <div class="progress">
+        <div id="progress-bar" class="progress-bar"></div>
+      </div>
+      <pre id="log-console" class="log-console"></pre>
+    </section>
+
+    <!-- Résultats -->
+    <section id="resultats" class="card" hidden>
+      <h2>Ta vidéo traduite</h2>
+      <video id="result-video" controls></video>
+      <div class="actions">
+        <a id="btn-download" class="btn btn-primary" download>Télécharger la vidéo (FR)</a>
+      </div>
+
+      <details class="transcript-details">
+        <summary>Voir la transcription (anglais / français)</summary>
+        <div id="transcript-view" class="transcript-view"></div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>
+      VoxTrad — traitement 100% local dans ton navigateur + appels directs à l'API OpenAI.
+      Aucune vidéo ni clé n'est envoyée à un autre serveur. Pense à vérifier les droits d'utilisation
+      de toute vidéo que tu traduis.
+    </p>
+  </footer>
+
+  <script>
+// ===== ffmpegClient =====
+const CORE_BASE = "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm";
+
+let ffmpegInstance = null;
+let logBuffer = [];
+let modulesPromise = null;
+
+function loadModules() {
+  if (!modulesPromise) {
+    modulesPromise = Promise.all([
+      import("https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/esm/index.js"),
+      import("https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/esm/index.js"),
+    ]);
+  }
+  return modulesPromise;
+}
+
+async function fetchFile(input) {
+  const [, util] = await loadModules();
+  return util.fetchFile(input);
+}
+
+async function getFFmpeg(onLog) {
+  if (ffmpegInstance) return ffmpegInstance;
+
+  const [{ FFmpeg }, { toBlobURL }] = await loadModules();
+
+  const ffmpeg = new FFmpeg();
+  ffmpeg.on("log", ({ message }) => {
+    logBuffer.push(message);
+    if (logBuffer.length > 800) logBuffer.shift();
+    onLog?.(message);
+  });
+
+  await ffmpeg.load({
+    coreURL: await toBlobURL(`${CORE_BASE}/ffmpeg-core.js`, "text/javascript"),
+    wasmURL: await toBlobURL(`${CORE_BASE}/ffmpeg-core.wasm`, "application/wasm"),
+  });
+
+  ffmpegInstance = ffmpeg;
+  return ffmpeg;
+}
+
+function clearLogs() {
+  logBuffer = [];
+}
+
+function getRecentLogs() {
+  return logBuffer.join("\n");
+}
+
+async function probeDuration(ffmpeg, inputName) {
+  clearLogs();
+  try {
+    await ffmpeg.exec(["-i", inputName]);
+  } catch {
+    // ffmpeg exits non-zero when no output is given; the Duration line is still logged.
+  }
+  const logs = getRecentLogs();
+  const match = logs.match(/Duration:\s*(\d+):(\d+):(\d+\.\d+)/);
+  if (!match) return null;
+  return Number(match[1]) * 3600 + Number(match[2]) * 60 + parseFloat(match[3]);
+}
+
+async function extractAudio(ffmpeg, inputName, outName = "audio.mp3") {
+  await ffmpeg.exec(["-i", inputName, "-vn", "-ac", "1", "-ar", "16000", "-b:a", "64k", outName]);
+  return ffmpeg.readFile(outName);
+}
+
+async function extractAudioChunk(ffmpeg, sourceName, startSec, durationSec, outName) {
+  await ffmpeg.exec([
+    "-ss", String(startSec),
+    "-t", String(durationSec),
+    "-i", sourceName,
+    "-ac", "1",
+    "-ar", "16000",
+    "-b:a", "64k",
+    outName,
+  ]);
+  return ffmpeg.readFile(outName);
+}
+
+async function muxFinalVideo(ffmpeg, videoInputName, wavBytes, outName = "output.mp4") {
+  await ffmpeg.writeFile("translated_audio.wav", wavBytes);
+  await ffmpeg.exec([
+    "-i", videoInputName,
+    "-i", "translated_audio.wav",
+    "-map", "0:v:0",
+    "-map", "1:a:0",
+    "-c:v", "copy",
+    "-c:a", "aac",
+    "-b:a", "192k",
+    "-shortest",
+    outName,
+  ]);
+  return ffmpeg.readFile(outName);
+}
+
+async function deleteFFmpegFile(ffmpeg, name) {
+  try {
+    await ffmpeg.deleteFile(name);
+  } catch {
+    // ignore missing files
+  }
+}
+
+// ===== openaiClient =====
+const API_BASE = "https://api.openai.com/v1";
+
+async function buildApiError(res) {
+  let detail = res.statusText;
+  try {
+    const json = await res.json();
+    detail = json.error?.message || JSON.stringify(json);
+  } catch {
+    // response body wasn't JSON, keep statusText
+  }
+  if (res.status === 401) {
+    detail += " — vérifie que ta clé API est correcte et active.";
+  }
+  if (res.status === 429) {
+    detail += " — quota ou limite de débit OpenAI atteinte.";
+  }
+  return new Error(`Erreur API OpenAI (${res.status}) : ${detail}`);
+}
+
+async function transcribeAudio(apiKey, bytes, filename = "audio.mp3") {
+  const form = new FormData();
+  form.append("file", new Blob([bytes], { type: "audio/mpeg" }), filename);
+  form.append("model", "whisper-1");
+  form.append("response_format", "verbose_json");
+  form.append("language", "en");
+
+  const res = await fetch(`${API_BASE}/audio/transcriptions`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${apiKey}` },
+    body: form,
+  });
+  if (!res.ok) throw await buildApiError(res);
+  return res.json(); // { text, segments: [{ start, end, text }, ...] }
+}
+
+async function translateBatch(apiKey, texts) {
+  const res = await fetch(`${API_BASE}/chat/completions`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: "gpt-4o-mini",
+      response_format: { type: "json_object" },
+      temperature: 0.3,
+      messages: [
+        {
+          role: "system",
+          content:
+            'Tu es un traducteur professionnel spécialisé dans le doublage vidéo. ' +
+            'Traduis chaque phrase anglaise en français naturel et oralisé, en gardant ' +
+            'autant que possible une longueur et un rythme proches de l\'original pour ' +
+            'faciliter le doublage. Réponds uniquement avec un objet JSON de la forme ' +
+            '{"translations": ["...", "..."]} contenant exactement le même nombre ' +
+            'd\'éléments, dans le même ordre, sans aucun commentaire additionnel.',
+        },
+        { role: "user", content: JSON.stringify(texts) },
+      ],
+    }),
+  });
+  if (!res.ok) throw await buildApiError(res);
+  const data = await res.json();
+  const parsed = JSON.parse(data.choices[0].message.content);
+  if (!Array.isArray(parsed.translations) || parsed.translations.length !== texts.length) {
+    throw new Error("La traduction renvoyée par l'API ne correspond pas au nombre de segments attendu.");
+  }
+  return parsed.translations;
+}
+
+async function synthesizeSpeech(apiKey, text, { voice = "nova", model = "tts-1" } = {}) {
+  const res = await fetch(`${API_BASE}/audio/speech`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ model, voice, input: text, response_format: "mp3" }),
+  });
+  if (!res.ok) throw await buildApiError(res);
+  return res.arrayBuffer();
+}
+
+// ===== audioMixer =====
+async function mixSegments(segments, totalDurationSec, { syncMode = "adaptive", sampleRate = 44100 } = {}) {
+  const length = Math.ceil((totalDurationSec + 1) * sampleRate);
+  const ctx = new OfflineAudioContext(1, length, sampleRate);
+
+  const decoded = [];
+  for (const seg of segments) {
+    const buffer = await ctx.decodeAudioData(seg.audioArrayBuffer.slice(0));
+    decoded.push({ ...seg, buffer });
+  }
+
+  for (let i = 0; i < decoded.length; i++) {
+    const seg = decoded[i];
+    const source = ctx.createBufferSource();
+    source.buffer = seg.buffer;
+
+    if (syncMode === "adaptive") {
+      const nextStart = i < decoded.length - 1 ? decoded[i + 1].start : totalDurationSec;
+      const availableWindow = Math.max(0.3, nextStart - seg.start);
+      if (seg.buffer.duration > availableWindow) {
+        const rate = Math.min(1.35, seg.buffer.duration / availableWindow);
+        source.playbackRate.value = rate;
+      }
+    }
+
+    source.connect(ctx.destination);
+    source.start(Math.max(0, seg.start));
+  }
+
+  return ctx.startRendering();
+}
+
+function audioBufferToWav(buffer) {
+  const numChannels = buffer.numberOfChannels;
+  const sampleRate = buffer.sampleRate;
+  const bitDepth = 16;
+  const numFrames = buffer.length;
+  const bytesPerSample = bitDepth / 8;
+  const blockAlign = numChannels * bytesPerSample;
+  const dataSize = numFrames * blockAlign;
+  const arrayBuffer = new ArrayBuffer(44 + dataSize);
+  const view = new DataView(arrayBuffer);
+
+  const writeString = (offset, str) => {
+    for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+  };
+
+  writeString(0, "RIFF");
+  view.setUint32(4, 36 + dataSize, true);
+  writeString(8, "WAVE");
+  writeString(12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true); // PCM
+  view.setUint16(22, numChannels, true);
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * blockAlign, true);
+  view.setUint16(32, blockAlign, true);
+  view.setUint16(34, bitDepth, true);
+  writeString(36, "data");
+  view.setUint32(40, dataSize, true);
+
+  const channelData = [];
+  for (let c = 0; c < numChannels; c++) channelData.push(buffer.getChannelData(c));
+
+  let offset = 44;
+  for (let i = 0; i < numFrames; i++) {
+    for (let c = 0; c < numChannels; c++) {
+      const clamped = Math.max(-1, Math.min(1, channelData[c][i]));
+      view.setInt16(offset, clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff, true);
+      offset += 2;
+    }
+  }
+
+  return new Uint8Array(arrayBuffer);
+}
+
+// ===== app =====
+const CHUNK_SECONDS = 900; // 15 min per Whisper request, keeps upload well under the 25MB limit
+const TRANSLATE_BATCH_SIZE = 40;
+const TTS_CONCURRENCY = 3;
+
+const STORAGE_KEY = "voxtrad_api_key";
+
+const els = {
+  apiKey: document.getElementById("api-key"),
+  rememberKey: document.getElementById("remember-key"),
+  voiceSelect: document.getElementById("voice-select"),
+  qualitySelect: document.getElementById("quality-select"),
+  syncSelect: document.getElementById("sync-select"),
+  dropzone: document.getElementById("dropzone"),
+  dropzoneText: document.getElementById("dropzone-text"),
+  videoInput: document.getElementById("video-input"),
+  previewVideo: document.getElementById("preview-video"),
+  fileInfo: document.getElementById("file-info"),
+  btnTranslate: document.getElementById("btn-translate"),
+  progressSection: document.getElementById("progress-section"),
+  progressBar: document.getElementById("progress-bar"),
+  logConsole: document.getElementById("log-console"),
+  resultSection: document.getElementById("resultats"),
+  resultVideo: document.getElementById("result-video"),
+  btnDownload: document.getElementById("btn-download"),
+  transcriptView: document.getElementById("transcript-view"),
+};
+
+let selectedFile = null;
+
+// --- API key persistence -----------------------------------------------
+
+const savedKey = localStorage.getItem(STORAGE_KEY);
+if (savedKey) {
+  els.apiKey.value = savedKey;
+  els.rememberKey.checked = true;
+}
+
+els.apiKey.addEventListener("input", () => {
+  if (els.rememberKey.checked) localStorage.setItem(STORAGE_KEY, els.apiKey.value);
+  updateTranslateButton();
+});
+
+els.rememberKey.addEventListener("change", () => {
+  if (els.rememberKey.checked) {
+    localStorage.setItem(STORAGE_KEY, els.apiKey.value);
+  } else {
+    localStorage.removeItem(STORAGE_KEY);
+  }
+});
+
+// --- File selection -------------------------------------------------------
+
+els.dropzone.addEventListener("click", () => els.videoInput.click());
+els.dropzone.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  els.dropzone.classList.add("dragover");
+});
+els.dropzone.addEventListener("dragleave", () => els.dropzone.classList.remove("dragover"));
+els.dropzone.addEventListener("drop", (e) => {
+  e.preventDefault();
+  els.dropzone.classList.remove("dragover");
+  const file = e.dataTransfer.files?.[0];
+  if (file) setSelectedFile(file);
+});
+els.videoInput.addEventListener("change", () => {
+  const file = els.videoInput.files?.[0];
+  if (file) setSelectedFile(file);
+});
+
+function setSelectedFile(file) {
+  selectedFile = file;
+  els.dropzoneText.textContent = file.name;
+  els.previewVideo.src = URL.createObjectURL(file);
+  els.previewVideo.hidden = false;
+  els.fileInfo.textContent = `${file.name} — ${(file.size / (1024 * 1024)).toFixed(1)} Mo`;
+  updateTranslateButton();
+}
+
+function updateTranslateButton() {
+  els.btnTranslate.disabled = !selectedFile || !els.apiKey.value.trim();
+}
+
+// --- Progress / step UI ----------------------------------------------------
+
+const STEP_WEIGHTS = { extract: 10, transcribe: 30, translate: 15, tts: 35, mux: 10 };
+const STEP_ORDER = ["extract", "transcribe", "translate", "tts", "mux"];
+let stepProgress = {};
+
+function resetSteps() {
+  stepProgress = Object.fromEntries(STEP_ORDER.map((s) => [s, 0]));
+  for (const step of STEP_ORDER) {
+    const li = document.querySelector(`.step-list li[data-step="${step}"]`);
+    li.classList.remove("active", "done", "error");
+  }
+  renderProgressBar();
+}
+
+function setStepStatus(step, status) {
+  const li = document.querySelector(`.step-list li[data-step="${step}"]`);
+  li.classList.remove("active", "done", "error");
+  if (status) li.classList.add(status);
+  if (status === "done") stepProgress[step] = 100;
+  renderProgressBar();
+}
+
+function setStepFraction(step, fraction) {
+  stepProgress[step] = Math.max(0, Math.min(100, fraction * 100));
+  renderProgressBar();
+}
+
+function renderProgressBar() {
+  const total = STEP_ORDER.reduce((sum, step) => sum + (STEP_WEIGHTS[step] * stepProgress[step]) / 100, 0);
+  els.progressBar.style.width = `${total}%`;
+}
+
+function log(message) {
+  els.logConsole.textContent += `${message}\n`;
+  els.logConsole.scrollTop = els.logConsole.scrollHeight;
+}
+
+// --- Helpers ----------------------------------------------------------------
+
+function formatTimestamp(sec) {
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+async function mapWithConcurrency(items, limit, fn) {
+  const results = new Array(items.length);
+  let index = 0;
+  async function worker() {
+    while (index < items.length) {
+      const current = index++;
+      results[current] = await fn(items[current], current);
+    }
+  }
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+  return results;
+}
+
+function guessExtension(filename) {
+  const match = /\.([a-zA-Z0-9]+)$/.exec(filename);
+  return match ? match[1] : "mp4";
+}
+
+// --- Main pipeline ------------------------------------------------------------
+
+els.btnTranslate.addEventListener("click", () => {
+  runPipeline().catch((err) => {
+    console.error(err);
+    log(`ERREUR : ${err.message}`);
+    for (const step of STEP_ORDER) {
+      const li = document.querySelector(`.step-list li[data-step="${step}"]`);
+      if (li.classList.contains("active")) li.classList.add("error");
+    }
+    els.btnTranslate.disabled = false;
+  });
+});
+
+async function runPipeline() {
+  const apiKey = els.apiKey.value.trim();
+  const voice = els.voiceSelect.value;
+  const quality = els.qualitySelect.value;
+  const syncMode = els.syncSelect.value;
+
+  els.btnTranslate.disabled = true;
+  els.progressSection.hidden = false;
+  els.resultSection.hidden = true;
+  els.logConsole.textContent = "";
+  resetSteps();
+
+  log("Chargement du moteur vidéo (ffmpeg.wasm)...");
+  const ffmpeg = await getFFmpeg((message) => {
+    if (/^\s*(frame=|size=)/.test(message)) return; // skip noisy progress lines
+    log(message);
+  });
+
+  const ext = guessExtension(selectedFile.name);
+  const inputName = `input.${ext}`;
+  await ffmpeg.writeFile(inputName, await fetchFile(selectedFile));
+
+  // --- 1. Extract audio -----------------------------------------------------
+  setStepStatus("extract", "active");
+  log("Extraction de la piste audio...");
+  const duration = await probeDuration(ffmpeg, inputName);
+  if (!duration) throw new Error("Impossible de lire la durée de la vidéo — le fichier est peut-être corrompu ou dans un format non supporté.");
+  log(`Durée détectée : ${formatTimestamp(duration)}`);
+  await extractAudio(ffmpeg, inputName, "audio.mp3");
+  setStepStatus("extract", "done");
+
+  // --- 2. Transcribe (chunked to stay under Whisper's 25MB limit) -----------
+  setStepStatus("transcribe", "active");
+  const chunkCount = Math.max(1, Math.ceil(duration / CHUNK_SECONDS));
+  const allSegments = [];
+  let fullEnglishText = "";
+
+  for (let i = 0; i < chunkCount; i++) {
+    const start = i * CHUNK_SECONDS;
+    const chunkDuration = Math.min(CHUNK_SECONDS, duration - start);
+    const chunkName = `chunk_${i}.mp3`;
+    log(`Transcription du segment ${i + 1}/${chunkCount} (${formatTimestamp(start)} → ${formatTimestamp(start + chunkDuration)})...`);
+    const chunkBytes = await extractAudioChunk(ffmpeg, "audio.mp3", start, chunkDuration, chunkName);
+    const result = await transcribeAudio(apiKey, chunkBytes, chunkName);
+    fullEnglishText += `${result.text}\n`;
+    for (const seg of result.segments || []) {
+      allSegments.push({ start: seg.start + start, end: seg.end + start, textEn: seg.text.trim() });
+    }
+    await deleteFFmpegFile(ffmpeg, chunkName);
+    setStepFraction("transcribe", (i + 1) / chunkCount);
+  }
+
+  if (allSegments.length === 0) {
+    throw new Error("Aucune parole détectée dans la vidéo.");
+  }
+  log(`${allSegments.length} segments transcrits.`);
+  setStepStatus("transcribe", "done");
+
+  // --- 3. Translate -----------------------------------------------------------
+  setStepStatus("translate", "active");
+  for (let i = 0; i < allSegments.length; i += TRANSLATE_BATCH_SIZE) {
+    const batch = allSegments.slice(i, i + TRANSLATE_BATCH_SIZE);
+    log(`Traduction des segments ${i + 1} à ${i + batch.length}...`);
+    const translations = await translateBatch(apiKey, batch.map((s) => s.textEn));
+    translations.forEach((text, j) => {
+      batch[j].textFr = text;
+    });
+    setStepFraction("translate", Math.min(1, (i + batch.length) / allSegments.length));
+  }
+  setStepStatus("translate", "done");
+
+  // --- 4. Text-to-speech --------------------------------------------------------
+  setStepStatus("tts", "active");
+  let ttsDone = 0;
+  await mapWithConcurrency(allSegments, TTS_CONCURRENCY, async (seg) => {
+    const audioArrayBuffer = await synthesizeSpeech(apiKey, seg.textFr, { voice, model: quality });
+    seg.audioArrayBuffer = audioArrayBuffer;
+    ttsDone += 1;
+    setStepFraction("tts", ttsDone / allSegments.length);
+    log(`Voix générée pour le segment ${ttsDone}/${allSegments.length}.`);
+  });
+  setStepStatus("tts", "done");
+
+  // --- 5. Mix + mux final video --------------------------------------------------
+  setStepStatus("mux", "active");
+  log("Assemblage de la piste audio française sur la timeline...");
+  const mixedBuffer = await mixSegments(allSegments, duration, { syncMode });
+  const wavBytes = audioBufferToWav(mixedBuffer);
+
+  log("Fusion avec la vidéo d'origine...");
+  const outputBytes = await muxFinalVideo(ffmpeg, inputName, wavBytes, "output.mp4");
+  setStepStatus("mux", "done");
+
+  const blob = new Blob([outputBytes.buffer], { type: "video/mp4" });
+  const url = URL.createObjectURL(blob);
+  els.resultVideo.src = url;
+  const baseName = selectedFile.name.replace(/\.[^.]+$/, "");
+  els.btnDownload.href = url;
+  els.btnDownload.download = `traduction-fr-${baseName}.mp4`;
+
+  renderTranscript(allSegments);
+
+  els.resultSection.hidden = false;
+  els.resultSection.scrollIntoView({ behavior: "smooth" });
+  els.btnTranslate.disabled = false;
+  log("Terminé !");
+}
+
+function renderTranscript(segments) {
+  els.transcriptView.innerHTML = "";
+  for (const seg of segments) {
+    const row = document.createElement("div");
+    row.className = "transcript-row";
+    row.innerHTML = `
+      <span class="transcript-time">${formatTimestamp(seg.start)}</span>
+      <span class="transcript-en">${escapeHtml(seg.textEn)}</span>
+      <span class="transcript-fr">${escapeHtml(seg.textFr || "")}</span>
+    `;
+    els.transcriptView.appendChild(row);
+  }
+}
+
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+  </script>
+</body>
+</html>
